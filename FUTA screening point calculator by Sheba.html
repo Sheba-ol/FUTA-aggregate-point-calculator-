@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"</head>  <title>Sheba – Post-UTME Calculator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #0f0c29 0%, #1a1a2e 60%, #16213e 100%);
+      font-family: Georgia, 'Times New Roman', serif;
+      color: #dde0ff;
+      padding: 28px 16px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .app-name {
+      font-size: 3.8rem;
+      font-weight: 900;
+      font-style: italic;
+      background: linear-gradient(135deg, #a78bfa 0%, #f472b6 50%, #facc15 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .tagline {
+      margin-top: 6px;
+      font-size: 0.65rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #6060a0;
+    }
+
+    /* Cards */
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 18px;
+      padding: 22px 20px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 0.65rem;
+      letter-spacing: 0.20em;
+      text-transform: uppercase;
+      color: #a78bfa;
+      margin-bottom: 14px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.72rem;
+      color: #8080a8;
+      letter-spacing: 0.07em;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      font-family: Georgia, serif;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(167,139,250,0.30);
+      border-radius: 12px;
+      color: #e8e8ff;
+      font-size: 1.2rem;
+      padding: 12px 16px;
+      outline: none;
+      font-family: 'Courier New', monospace;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus {
+      border-color: #a78bfa;
+    }
+
+    /* Subject rows */
+    .subject-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: stretch;
+    }
+
+    .subject-name {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      color: #c0c0e0;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+    }
+
+    select {
+      width: 100%;
+      background: #1e1b4b;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      color: #e0e0ff;
+      font-size: 0.9rem;
+      padding: 12px 14px;
+      outline: none;
+      cursor: pointer;
+      font-family: Georgia, serif;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+    }
+
+    select:focus { border-color: #a78bfa; }
+
+    /* Button */
+    .calc-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+      border: none;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      text-transform: uppercase;
+      font-family: Georgia, serif;
+      box-shadow: 0 6px 24px rgba(124,58,237,0.45);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .calc-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 32px rgba(124,58,237,0.55);
+    }
+
+    .calc-btn:active { transform: translateY(0); }
+
+    /* Error */
+    .error-box {
+      display: none;
+      margin-top: 12px;
+      background: rgba(244,63,94,0.12);
+      border: 1px solid rgba(244,63,94,0.35);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: #fb7185;
+      font-size: 0.87rem;
+      line-height: 1.5;
+    }
+
+    .error-box.show { display: block; }
+
+    /* Result */
+    .result-card {
+      display: none;
+      background: rgba(255,255,255,0.04);
+      border-radius: 20px;
+      padding: 28px 24px;
+      margin-bottom: 14px;
+      text-align: center;
+      animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+
+    .result-card.show { display: block; }
+
+    @keyframes popIn {
+      from { opacity:0; transform:scale(0.92); }
+      to   { opacity:1; transform:scale(1); }
+    }
+
+    .result-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.20em;
+      text-transform: uppercase;
+      color: #8080a8;
+      margin-bottom: 8px;
+    }
+
+    .big-score {
+      font-size: 4.5rem;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 6px 20px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 24px;
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .b-item {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .b-label {
+      font-size: 0.62rem;
+      color: #7070a0;
+      text-transform: uppercase;
+      letter-spacing: 0.10em;
+      margin-bottom: 4px;
+    }
+
+    .b-value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #e0e0ff;
+    }
+
+    .formula-line {
+      margin-top: 16px;
+      font-size: 0.72rem;
+      color: #6060a0;
+      line-height: 1.8;
+      font-family: 'Courier New', monospace;
+    }
+
+    .reset-btn {
+      margin-top: 20px;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px;
+      color: #7070a0;
+      padding: 8px 24px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-family: Georgia, serif;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .reset-btn:hover { border-color: #a78bfa; color: #a78bfa; }
+
+    .footer {
+      text-align: center;
+      font-size: 0.60rem;
+      color: #404060;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-top: 8px;
+    }
+
+    /* Number input spinner hide */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body>
+    <button id="installBtn" style="display: none; padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;">
+  Install App
+</button>
+<div class="wrapper">
+
+  <!-- Header -->
+  <header>
+    <div class="app-name">Sheba</div>
+    <div class="tagline">Post-UTME Screening Calculator · FUTA</div>
+  </header>
+
+  <!-- UTME Score -->
+  <div class="card">
+    <div class="section-title">◈ JAMB / UTME Score</div>
+    <label class="field-label" for="utme">Enter Your Score (Out of 400)</label>
+    <input type="number" id="utme" min="0" max="400" placeholder="e.g.  270" oninput="clearResult()" />
+  </div>
+
+  <!-- O'Level Grades -->
+  <div class="card">
+    <div class="section-title">◈ O'Level Grades — 5 Core Subjects</div>
+
+    <div class="subject-row">
+      <div class="subject-name">English Language</div>
+      <select id="s0" onchange="clearResult()">
+        <option value="" disabled selected>Select Grade</option>
+        <option value="80">A1 — 80</option>
+        <option value="72">B2 — 72</option>
+        <option value="67">B3 — 67</option>
+        <option value="62">C4 — 62</option>
+        <option value="57">C5 — 57</option>
+        <option value="52">C6 — 52</option>
+        <option value="-1">D7 — Disqualified</option>
+        <option value="-2">E8 — Disqualified</option>
+        <option value="-3">F9 — Disqualified</option>
+      </select>
+    </div>
+
+    <div class="subject-row">
+      <div class="subject-name">Mathematics</div>
+      <select id="s1" onchange="clearResult()">
+        <option value="" disabled selected>Select Grade</option>
+        <option value="80">A1 — 80</option>
+        <option value="72">B2 — 72</option>
+        <option value="67">B3 — 67</option>
+        <option value="62">C4 — 62</option>
+        <option value="57">C5 — 57</option>
+        <option value="52">C6 — 52</option>
+        <option value="-1">D7 — Disqualified</option>
+        <option value="-2">E8 — Disqualified</option>
+        <option value="-3">F9 — Disqualified</option>
+      </select>
+    </div>
+
+    <div class="subject-row">
+      <div class="subject-name">Core Subject 3</div>
+      <select id="s2" onchange="clearResult()">
+        <option value="" disabled selected>Select Grade</option>
+        <option value="80">A1 — 80</option>
+        <option value="72">B2 — 72</option>
+        <option value="67">B3 — 67</option>
+        <option value="62">C4 — 62</option>
+        <option value="57">C5 — 57</option>
+        <option value="52">C6 — 52</option>
+        <option value="-1">D7 — Disqualified</option>
+        <option value="-2">E8 — Disqualified</option>
+        <option value="-3">F9 — Disqualified</option>
+      </select>
+    </div>
+
+    <div class="subject-row">
+      <div class="subject-name">Core Subject 4</div>
+      <select id="s3" onchange="clearResult()">
+        <option value="" disabled selected>Select Grade</option>
+        <option value="80">A1 — 80</option>
+        <option value="72">B2 — 72</option>
+        <option value="67">B3 — 67</option>
+        <option value="62">C4 — 62</option>
+        <option value="57">C5 — 57</option>
+        <option value="52">C6 — 52</option>
+        <option value="-1">D7 — Disqualified</option>
+        <option value="-2">E8 — Disqualified</option>
+        <option value="-3">F9 — Disqualified</option>
+      </select>
+    </div>
+
+    <div class="subject-row">
+      <div class="subject-name">Core Subject 5</div>
+      <select id="s4" onchange="clearResult()">
+        <option value="" disabled selected>Select Grade</option>
+        <option value="80">A1 — 80</option>
+        <option value="72">B2 — 72</option>
+        <option value="67">B3 — 67</option>
+        <option value="62">C4 — 62</option>
+        <option value="57">C5 — 57</option>
+        <option value="52">C6 — 52</option>
+        <option value="-1">D7 — Disqualified</option>
+        <option value="-2">E8 — Disqualified</option>
+        <option value="-3">F9 — Disqualified</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Calculate Button -->
+  <div class="card">
+    <button class="calc-btn" onclick="calculate()">Calculate My Aggregate &rarr;</button>
+    <div class="error-box" id="errorBox"></div>
+  </div>
+
+  <!-- Result Card -->
+  <div class="result-card" id="resultCard">
+    <div class="result-label">Your Aggregate Score</div>
+    <div class="big-score" id="bigScore"></div>
+    <div class="status-pill" id="statusPill"></div>
+
+    <div class="breakdown-grid">
+      <div class="b-item">
+        <div class="b-label">UTME Contribution (75%)</div>
+        <div class="b-value" id="bUtme"></div>
+      </div>
+      <div class="b-item">
+        <div class="b-label">O'Level Contribution (25%)</div>
+        <div class="b-value" id="bOlevel"></div>
+      </div>
+      <div class="b-item">
+        <div class="b-label">JAMB Raw Score</div>
+        <div class="b-value" id="bRaw"></div>
+      </div>
+      <div class="b-item">
+        <div class="b-label">O'Level Average</div>
+        <div class="b-value" id="bAvg"></div>
+      </div>
+    </div>
+
+    <div class="formula-line" id="formulaLine"></div>
+
+    <br>
+    <button class="reset-btn" onclick="resetAll()">&#8635; Start Over</button>
+  </div>
+
+  <div class="footer">Federal University of Technology, Akure &nbsp;·&nbsp; UTME 75% / O'Level 25%</div>
+</div>
+
+<script>
+    function requestNotificationPermission() {
+  Notification.requestPermission().then((permission) => {
+    if (permission === 'granted') {
+      console.log('Notification permission granted.');
+      // Now you can send a test notification
+      showLocalNotification('Success!', 'Notifications are now enabled.', '/icon-192.png');
+    }
+  });
+}
+
+function showLocalNotification(title, body, icon) {
+  const options = {
+    body: body,
+    icon: icon,
+    badge: '/icon-192.png', // Small icon for the status bar
+  };
+  navigator.serviceWorker.ready.then((registration) => {
+    registration.showNotification(title, options);
+  });
+}
+  var subjectNames = [
+    "English Language",
+    "Mathematics",
+    "Core Subject 3",
+    "Core Subject 4",
+    "Core Subject 5"
+  ];
+
+  function showError(msg) {
+    var box = document.getElementById('errorBox');
+    box.textContent = msg;
+    box.classList.add('show');
+    document.getElementById('resultCard').classList.remove('show');
+  }
+
+  function clearError() {
+    document.getElementById('errorBox').classList.remove('show');
+  }
+
+  function clearResult() {
+    clearError();
+    document.getElementById('resultCard').classList.remove('show');
+  }
+
+  function calculate() {
+    clearError();
+    document.getElementById('resultCard').classList.remove('show');
+
+    var utmeInput = document.getElementById('utme').value.trim();
+    var utmeVal = parseFloat(utmeInput);
+
+    if (utmeInput === '' || isNaN(utmeVal) || utmeVal < 0 || utmeVal > 400) {
+      showError('⚠ Please enter a valid UTME score between 0 and 400.');
+      return;
+    }
+
+    var total = 0;
+    for (var i = 0; i < 5; i++) {
+      var sel = document.getElementById('s' + i);
+      if (sel.value === '') {
+        showError('⚠ Please select a grade for ' + subjectNames[i] + '.');
+        return;
+      }
+      var gradeVal = Number(sel.value);
+      if (gradeVal < 0) {
+        showError('⚠ You have a disqualifying grade (D7/E8/F9) in ' + subjectNames[i] + '. You are NOT eligible for FUTA screening.');
+        return;
+      }
+      total += gradeVal;
+    }
+
+    var olevelAvg  = total / 5;
+    var utmePart   = (utmeVal / 400) * 75;
+    var olevelPart = (olevelAvg / 100) * 25;
+    var aggregate  = utmePart + olevelPart;
+
+    // Status
+    var color, bg, border, statusText;
+    if (aggregate >= 65) {
+      color = '#4ade80'; bg = 'rgba(74,222,128,0.15)'; border = 'rgba(74,222,128,0.40)'; statusText = '🏆 Excellent Standing';
+    } else if (aggregate >= 55) {
+      color = '#facc15'; bg = 'rgba(250,204,21,0.15)'; border = 'rgba(250,204,21,0.40)'; statusText = '✓ Good Standing';
+    } else if (aggregate >= 45) {
+      color = '#fb923c'; bg = 'rgba(251,146,60,0.15)'; border = 'rgba(251,146,60,0.40)'; statusText = '~ Average';
+    } else {
+      color = '#fb7185'; bg = 'rgba(251,113,133,0.15)'; border = 'rgba(251,113,133,0.40)'; statusText = '✗ Low Score';
+    }
+
+    // Render result card
+    var rc = document.getElementById('resultCard');
+    rc.style.border = '1px solid ' + border;
+
+    var scoreEl = document.getElementById('bigScore');
+    scoreEl.textContent = aggregate.toFixed(2) + '%';
+    scoreEl.style.background = 'linear-gradient(135deg, ' + color + ', #ffffff)';
+    scoreEl.style.webkitBackgroundClip = 'text';
+    scoreEl.style.webkitTextFillColor = 'transparent';
+    scoreEl.style.backgroundClip = 'text';
+
+    var pill = document.getElementById('statusPill');
+    pill.textContent = statusText;
+    pill.style.background = bg;
+    pill.style.color = color;
+    pill.style.border = '1px solid ' + border;
+
+    document.getElementById('bUtme').textContent   = utmePart.toFixed(3);
+    document.getElementById('bOlevel').textContent = olevelPart.toFixed(3);
+    document.getElementById('bRaw').textContent    = utmeVal + '/400';
+    document.getElementById('bAvg').textContent    = olevelAvg.toFixed(2);
+
+    document.getElementById('formulaLine').innerHTML =
+      '(' + utmeVal + '/400) &times; 75 &nbsp;+&nbsp; (' + olevelAvg.toFixed(2) + '/100) &times; 25<br>' +
+      '= ' + utmePart.toFixed(3) + ' + ' + olevelPart.toFixed(3) +
+      ' = <span style="color:' + color + ';font-weight:700">' + aggregate.toFixed(2) + '%</span>';
+let deferredPrompt;
+const installBtn = document.getElementById('installBtn');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  // Prevent Chrome 67 and earlier from automatically showing the prompt
+  e.preventDefault();
+  // Stash the event so it can be triggered later.
+  deferredPrompt = e;
+  // Update UI notify the user they can install the PWA
+  installBtn.style.display = 'block';
+
+  installBtn.addEventListener('click', () => {
+    // Hide our custom button
+    installBtn.style.display = 'none';
+    // Show the install prompt
+    deferredPrompt.prompt();
+    // Wait for the user to respond to the prompt
+    deferredPrompt.userChoice.then((choiceResult) => {
+      if (choiceResult.outcome === 'accepted') {
+        console.log('User accepted the install prompt');
+      } else {
+        console.log('User dismissed the install prompt');
+      }
+      deferredPrompt = null;
+    });
+  });
+});
+
+// Hide the button if the app is successfully installed
+window.addEventListener('appinstalled', (evt) => {
+  console.log('App was successfully installed!');
+  installBtn.style.display = 'none';
+});
+    rc.classList.add('show');
+    rc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function resetAll() {
+    document.getElementById('utme').value = '';
+    for (var i = 0; i < 5; i++) {
+      document.getElementById('s' + i).selectedIndex = 0;
+    }
+    clearResult();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js')
+        .then(reg => console.log('Service Worker Registered'))
+        .catch(err => console.log('Registration Failed', err));
+    });
+  }
+ </script>
+</script>
+</body>
+</html>
